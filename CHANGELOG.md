@@ -9,6 +9,8 @@ you have to do when upgrading. When cutting a release, copy the section for
 that version into the *Changelog* field of the upload form — that text is what
 instances see in their update panel.
 
+## [Unreleased]
+
 ## [1.12.1] - 2026-11-19
 
 ### Changed
