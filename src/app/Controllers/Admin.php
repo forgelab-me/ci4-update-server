@@ -90,36 +90,37 @@ class Admin extends BaseController
             $password        = (string) $this->request->getPost('password');
             $passwordConfirm = (string) $this->request->getPost('password_confirm');
 
-            if ($username === '' || $email === '') {
-                session()->setFlashdata('error', 'Username and email are required.');
-                return redirect()->back()->withInput();
+            $fields = [];
+
+            if ($username === '') {
+                $fields['username'] = 'Enter a username.';
             }
 
-            if (! filter_var($email, FILTER_VALIDATE_EMAIL)) {
-                session()->setFlashdata('error', 'Invalid email address.');
-                return redirect()->back()->withInput();
+            if ($email === '') {
+                $fields['email'] = 'Enter an email address.';
+            } elseif (! filter_var($email, FILTER_VALIDATE_EMAIL)) {
+                $fields['email'] = 'This is not a valid email address.';
             }
 
             if ($password !== '') {
                 if ($password !== $passwordConfirm) {
-                    session()->setFlashdata('error', 'Passwords do not match.');
-                    return redirect()->back()->withInput();
-                }
-
-                // Defer to Shield's own rules (minimum length from Config\Auth,
-                // plus its compromised-password, dictionary and personal-info
-                // checks) instead of a hand-rolled length test.
-                if (! $this->validateData(
+                    $fields['password_confirm'] = 'The two passwords do not match.';
+                } elseif (! $this->validateData(
+                    // Defer to Shield's own rules (minimum length from Config\Auth,
+                    // plus its compromised-password, dictionary and personal-info
+                    // checks) instead of a hand-rolled length test.
                     ['password' => $password, 'email' => $email, 'username' => $username],
                     ['password' => 'required|strong_password']
                 )) {
-                    session()->setFlashdata(
-                        'error',
-                        implode(' ', $this->validator->getErrors())
-                    );
-                    return redirect()->back()->withInput();
+                    $fields['password'] = implode(' ', $this->validator->getErrors());
                 }
+            }
 
+            if ($fields !== []) {
+                return $this->rejectInput(site_url('admin/profile'), $fields);
+            }
+
+            if ($password !== '') {
                 $user->setPassword($password);
             }
 

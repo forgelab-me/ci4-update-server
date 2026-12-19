@@ -11,6 +11,65 @@ instances see in their update panel.
 
 ## [Unreleased]
 
+### Added
+
+- **Copy buttons** on the project page: the API token, each API endpoint, the
+  `Authorization` header, and — the one that matters — a freshly created
+  publish token, which is shown once and until now had to be selected by hand.
+  They also work when the server is reached over plain HTTP, where browsers
+  withhold the clipboard API.
+- **Mistakes in a form are shown under the field they belong to**, and the
+  page puts the cursor on the first one. This covers the new-project form, the
+  project settings, the release upload, the trusted-publisher form and the
+  profile. A refused publisher form comes back with everything you typed
+  instead of empty, and a refused upload keeps its date, changelog and
+  checkboxes.
+
+### Changed
+
+- **The admin pages and the public landing page are easier to use with a
+  keyboard or a screen reader.** Every field on the project page now has a
+  label attached to it, icon-only buttons (back, log out, generate token,
+  delete release, copy endpoint) have a name, row actions say which release or
+  token they act on, and the current menu entry is announced. A *Skip to main
+  content* link was added, and decorative icons are hidden from assistive
+  technology.
+- **The navigation folds behind a menu button on narrow screens**, secondary
+  text and outline buttons now meet the 4.5:1 contrast ratio on the dark
+  background, and buttons are at least 44 px tall on touch screens. The copy
+  icon on the landing page is a real button, usable from the keyboard.
+- **A button that sends a form shows it is working** and locks until the page
+  answers, so a slow upload can no longer be sent twice by a second click or a
+  second press of Enter.
+- **The explanations on badges** (*File missing*, *Skippable*, *Required step*)
+  open on keyboard focus and on tap, not only on mouse hover, and a long
+  changelog in the release table opens in full when you select its cell.
+- **The admin pages follow one layout.** Every page title has the same size
+  and every sub-page the same back button (the *Updates* page had none), the
+  brand link and *Cancel* lead to the dashboard, the two `GET` endpoints share
+  one colour, and setting keys are no longer yellow. The *Quick access* card on
+  the settings page, which repeated the *Updates* menu entry, is gone.
+- **On the project page, *Delete Project* has a *Danger zone* card of its own**
+  instead of sitting next to *Save Changes*, and it says what goes with the
+  project (releases, archives, publish tokens). *Publishing from CI* is folded
+  away below the API endpoints, with a count of its tokens and trusted
+  publishers; it opens by itself when a token was just created or a publisher
+  was refused. A short legend under the releases table explains *Latest*,
+  *Required step* and *Skippable*.
+- **The dashboard shows a project's health in its own *Status* column**
+  (*File missing*, pending) instead of next to the version badge, and the three
+  counters are of equal width.
+
+### Fixed
+
+- **Creating a project with a slug that is already taken** ended in a database
+  error. It now says so under the slug field, as editing a project already did.
+  A slug that normalises to nothing (`!!!`) is refused the same way.
+- **Names containing `&`, `<` or quotes were shown doubly escaped** (`&amp;`)
+  when a form came back after an error.
+
+  No action needed when upgrading.
+
 ## [1.12.1] - 2026-11-19
 
 ### Changed

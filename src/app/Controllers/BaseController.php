@@ -3,6 +3,7 @@
 namespace App\Controllers;
 
 use CodeIgniter\Controller;
+use CodeIgniter\HTTP\RedirectResponse;
 use CodeIgniter\HTTP\RequestInterface;
 use CodeIgniter\HTTP\ResponseInterface;
 use Psr\Log\LoggerInterface;
@@ -41,5 +42,26 @@ abstract class BaseController extends Controller
 
         // Preload any models, libraries, etc, here.
         // $this->session = service('session');
+    }
+
+    /**
+     * Sends a refused form back with what was typed and a message per field.
+     *
+     * The messages are shown under their inputs (see field_helper.php); the
+     * alert at the top of the page carries the same text when one field failed,
+     * or a pointer when several did, so the failure is announced even to someone
+     * who has not found the field yet.
+     *
+     * @param array<string, string> $fields input name => what is wrong with it
+     */
+    protected function rejectInput(string $to, array $fields): RedirectResponse
+    {
+        session()->setFlashdata(
+            'error',
+            count($fields) === 1 ? (string) reset($fields) : 'Some fields need your attention.'
+        );
+        session()->setFlashdata('field_errors', $fields);
+
+        return redirect()->to($to)->withInput();
     }
 }

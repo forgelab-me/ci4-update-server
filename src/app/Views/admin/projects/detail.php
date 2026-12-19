@@ -3,66 +3,85 @@
 <?php helper('number') ?>
 
 <div class="d-flex align-items-center mb-4">
-    <a href="<?= site_url('dashboard') ?>" class="btn btn-outline-secondary btn-sm me-3">
-        <i class="bi bi-arrow-left"></i>
+    <a href="<?= site_url('dashboard') ?>" class="btn btn-outline-secondary btn-sm me-3"
+       aria-label="Back to dashboard" title="Back to dashboard">
+        <i aria-hidden="true" class="bi bi-arrow-left"></i>
     </a>
     <h1 class="h3 mb-0 fw-bold"><?= esc($project['name']) ?></h1>
     <?php if ($project['token']): ?>
-        <span class="badge bg-warning text-dark ms-3"><i class="bi bi-lock-fill me-1"></i>Protected</span>
+        <span class="badge bg-warning text-dark ms-3"><i aria-hidden="true" class="bi bi-lock-fill me-1"></i>Protected</span>
     <?php else: ?>
-        <span class="badge bg-secondary ms-3"><i class="bi bi-unlock me-1"></i>Public</span>
+        <span class="badge bg-secondary ms-3"><i aria-hidden="true" class="bi bi-unlock me-1"></i>Public</span>
     <?php endif; ?>
 </div>
 
 <div class="row g-4">
 
     <?php /* Project settings */ ?>
-    <div class="col-lg-5">
-        <div class="card h-100">
+    <div class="col-lg-5 d-flex flex-column gap-4">
+        <div class="card">
             <div class="card-header">
-                <i class="bi bi-gear-fill me-2"></i>Project Settings
+                <i aria-hidden="true" class="bi bi-gear-fill me-2"></i>Project Settings
             </div>
             <div class="card-body">
                 <form method="POST" action="<?= site_url("projects/{$project['id']}/update") ?>">
                     <?= csrf_field() ?>
                     <div class="mb-3">
-                        <label class="form-label">Name</label>
-                        <input type="text" name="name" class="form-control"
-                            value="<?= esc($project['name']) ?>" required>
+                        <label for="projName" class="form-label">Name</label>
+                        <input type="text" id="projName" name="name" class="form-control<?= field_invalid('name') ?>"
+                            value="<?= esc(old('name', $project['name'], false)) ?>" required<?= field_aria('name', 'projName-error') ?>>
+                        <?= field_feedback('name', 'projName-error') ?>
                     </div>
                     <div class="mb-3">
-                        <label class="form-label">Slug</label>
-                        <input type="text" name="slug" class="form-control font-monospace"
-                            value="<?= esc($project['slug']) ?>"
-                            pattern="[a-z0-9\-]+" required>
+                        <label for="projSlug" class="form-label">Slug</label>
+                        <input type="text" id="projSlug" name="slug" class="form-control font-monospace<?= field_invalid('slug') ?>"
+                            value="<?= esc(old('slug', $project['slug'], false)) ?>"
+                            pattern="[a-z0-9\-]+" required<?= field_aria('slug', 'projSlug-error') ?>>
+                        <?= field_feedback('slug', 'projSlug-error') ?>
                     </div>
                     <div class="mb-4">
-                        <label class="form-label">
+                        <label for="tokenInput" class="form-label">
                             API Token
                             <span class="text-muted fw-normal small">— empty = public</span>
                         </label>
                         <div class="input-group">
                             <input type="text" id="tokenInput" name="token"
                                 class="form-control font-monospace"
-                                value="<?= esc($project['token'] ?? '') ?>"
+                                value="<?= esc(old('token', $project['token'] ?? '', false)) ?>"
                                 autocomplete="off">
-                            <button type="button" class="btn btn-outline-secondary" id="genToken">
-                                <i class="bi bi-arrow-clockwise"></i>
+                            <button type="button" class="btn btn-outline-secondary" data-copy-from="#tokenInput"
+                                    aria-label="Copy API token" title="Copy API token">
+                                <i aria-hidden="true" class="bi bi-clipboard"></i>
+                            </button>
+                            <button type="button" class="btn btn-outline-secondary" id="genToken"
+                                    aria-label="Generate a random token" title="Generate a random token">
+                                <i aria-hidden="true" class="bi bi-arrow-clockwise"></i>
                             </button>
                         </div>
                     </div>
                     <button type="submit" class="btn btn-primary btn-sm">
-                        <i class="bi bi-floppy-fill me-1"></i>Save Changes
+                        <i aria-hidden="true" class="bi bi-floppy-fill me-1"></i>Save Changes
                     </button>
                 </form>
             </div>
-            <div class="card-footer">
+        </div>
+
+        <?php /* Kept apart from Save: the two sat side by side and one slip apart. */ ?>
+        <div class="card border-danger">
+            <div class="card-header border-danger text-danger-emphasis">
+                <i aria-hidden="true" class="bi bi-exclamation-octagon me-2"></i>Danger zone
+            </div>
+            <div class="card-body">
+                <p class="small text-secondary">
+                    Deletes this project, its <?= count($releases) ?> release<?= count($releases) === 1 ? '' : 's' ?>
+                    and their archives, and revokes its publish tokens. This cannot be undone.
+                </p>
                 <form method="POST"
                     action="<?= site_url("projects/{$project['id']}/delete") ?>"
                     onsubmit="return confirm('Delete «<?= esc($project['name'], 'js') ?>» and ALL its releases?\n\nThis cannot be undone.')">
                     <?= csrf_field() ?>
                     <button type="submit" class="btn btn-outline-danger btn-sm">
-                        <i class="bi bi-trash3 me-1"></i>Delete Project
+                        <i aria-hidden="true" class="bi bi-trash3 me-1"></i>Delete Project
                     </button>
                 </form>
             </div>
@@ -73,50 +92,59 @@
     <div class="col-lg-7">
         <div class="card">
             <div class="card-header">
-                <i class="bi bi-cloud-upload-fill me-2"></i>Upload New Release
+                <i aria-hidden="true" class="bi bi-cloud-upload-fill me-2"></i>Upload New Release
             </div>
             <div class="card-body">
                 <form method="POST"
                     action="<?= site_url("projects/{$project['id']}/releases") ?>"
                     enctype="multipart/form-data">
                     <?= csrf_field() ?>
+                    <?php // After a refused upload the form comes back as it was typed. The
+                          // release date is always posted, so its presence tells "came back
+                          // from a refusal" from "first visit" — which an unticked checkbox
+                          // cannot, since it posts nothing. ?>
+                    <?php $cameBack = old('released_at', null, false) !== null; ?>
                     <div class="row g-3">
                         <div class="col-12">
-                            <label class="form-label">Release Date</label>
-                            <input type="date" name="released_at" class="form-control"
-                                value="<?= date('Y-m-d') ?>">
+                            <label for="releaseDate" class="form-label">Release Date</label>
+                            <input type="date" id="releaseDate" name="released_at" class="form-control"
+                                value="<?= esc(old('released_at', date('Y-m-d'), false)) ?>">
                         </div>
                         <div class="col-12">
-                            <label class="form-label">Changelog</label>
-                            <textarea name="changelog" class="form-control" rows="3"
-                                placeholder="What's new in this release?"></textarea>
+                            <label for="releaseChangelog" class="form-label">Changelog</label>
+                            <textarea id="releaseChangelog" name="changelog" class="form-control" rows="3"
+                                placeholder="What's new in this release?"><?= esc(old('changelog', '', false)) ?></textarea>
                         </div>
                         <div class="col-12">
-                            <label class="form-label">
-                                ZIP Archive <span class="text-danger">*</span>
+                            <label for="zipFile" class="form-label">
+                                ZIP Archive <span class="text-danger" aria-hidden="true">*</span>
                             </label>
-                            <input type="file" name="zip_file" class="form-control"
-                                accept=".zip,application/zip" required>
-                            <div class="form-text">
-                                <i class="bi bi-info-circle me-1"></i>
+                            <input type="file" id="zipFile" name="zip_file" class="form-control<?= field_invalid('zip_file') ?>"
+                                accept=".zip,application/zip" required<?= field_aria('zip_file', 'zipFile-error', 'zipHelp') ?>>
+                            <?= field_feedback('zip_file', 'zipFile-error') ?>
+                            <div class="form-text" id="zipHelp">
+                                <i aria-hidden="true" class="bi bi-info-circle me-1"></i>
                                 The <code>manifest.json</code> is read automatically from inside the ZIP — version, covered directories and file hashes are extracted from it.
                             </div>
                         </div>
                         <div class="col-12">
                             <div class="form-check">
                                 <input class="form-check-input" type="checkbox"
-                                    name="set_latest" id="setLatest" value="1" checked>
+                                    name="set_latest" id="setLatest" value="1"
+                                    <?= ($cameBack ? old('set_latest', null, false) : '1') ? 'checked' : '' ?>>
                                 <label class="form-check-label" for="setLatest">
                                     Set as latest immediately
                                 </label>
                             </div>
                             <div class="form-check">
                                 <input class="form-check-input" type="checkbox"
-                                    name="required" id="requiredStep" value="1">
+                                    name="required" id="requiredStep" value="1"
+                                    <?= $cameBack && old('required', null, false) ? 'checked' : '' ?>
+                                    aria-describedby="requiredHelp">
                                 <label class="form-check-label" for="requiredStep">
                                     Required step
                                 </label>
-                                <div class="form-text">
+                                <div class="form-text" id="requiredHelp">
                                     Apps are served this release on its own before any newer one,
                                     instead of jumping straight to the latest. Use it when a release
                                     must not be skipped — it ships a directory later ones don't, or a
@@ -126,8 +154,8 @@
                             </div>
                         </div>
                         <div class="col-12">
-                            <button type="submit" class="btn btn-success">
-                                <i class="bi bi-cloud-upload me-1"></i>Upload Release
+                            <button type="submit" class="btn btn-success" data-loading-text="Uploading…">
+                                <i aria-hidden="true" class="bi bi-cloud-upload me-1"></i>Upload Release
                             </button>
                         </div>
                     </div>
@@ -140,13 +168,13 @@
     <div class="col-12">
         <div class="card">
             <div class="card-header d-flex justify-content-between align-items-center">
-                <span><i class="bi bi-tags-fill me-2"></i>Releases</span>
+                <span><i aria-hidden="true" class="bi bi-tags-fill me-2"></i>Releases</span>
                 <span class="d-flex align-items-center gap-2">
                     <?php $totalDl = array_sum(array_map(static fn ($r) => (int) ($r['downloads'] ?? 0), $releases)); ?>
                     <?php if ($totalDl > 0): ?>
                         <span class="badge bg-dark border border-secondary text-secondary"
                               title="Total across every version of this project">
-                            <i class="bi bi-download me-1"></i><?= number_format($totalDl) ?>
+                            <i aria-hidden="true" class="bi bi-download me-1"></i><?= number_format($totalDl) ?>
                         </span>
                     <?php endif; ?>
                     <span class="badge bg-secondary"><?= count($releases) ?></span>
@@ -154,7 +182,7 @@
             </div>
             <?php if (empty($releases)): ?>
                 <div class="card-body text-center text-muted py-4">
-                    <i class="bi bi-inbox me-2"></i>No releases yet — upload one above.
+                    <i aria-hidden="true" class="bi bi-inbox me-2"></i>No releases yet — upload one above.
                 </div>
             <?php else: ?>
             <div class="table-responsive">
@@ -189,8 +217,9 @@
                                 <?php if ($r['size'] !== null): ?>
                                     <span class="text-muted"><?= number_to_size($r['size'], 1) ?></span>
                                 <?php else: ?>
-                                    <span class="text-danger" title="The archive is missing from writable/uploads/ — downloading this release 404s.">
-                                        <i class="bi bi-x-octagon me-1"></i>Missing
+                                    <span class="text-danger" tabindex="0" data-bs-toggle="tooltip"
+                                          title="The archive is missing from writable/uploads/ — downloading this release 404s.">
+                                        <i aria-hidden="true" class="bi bi-x-octagon me-1"></i>Missing
                                     </span>
                                 <?php endif; ?>
                             </td>
@@ -203,44 +232,46 @@
                                 <?php endif; ?>
                             </td>
                             <td class="text-muted small"><?= esc($r['released_at'] ?? '—') ?></td>
-                            <td class="text-muted small"
-                                style="max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"
-                                title="<?= esc($r['changelog'] ?? '') ?>">
+                            <?php // Clipped to one line. A long entry takes focus (Tab, click or tap)
+                                  // and opens up: a title tooltip reaches neither keyboard nor touch. ?>
+                            <?php $longLog = mb_strlen((string) ($r['changelog'] ?? '')) > 28; ?>
+                            <td class="text-muted small cell-clip"<?= $longLog ? ' tabindex="0"' : '' ?>>
                                 <?= esc($r['changelog'] ?? '—') ?>
                             </td>
                             <td class="text-center">
                                 <?php if ($r['is_latest']): ?>
                                     <span class="badge bg-success">
-                                        <i class="bi bi-star-fill me-1"></i>Latest
+                                        <i aria-hidden="true" class="bi bi-star-fill me-1"></i>Latest
                                     </span>
                                 <?php endif; ?>
 
                                 <?php if (! empty($r['required'])): ?>
-                                    <span class="badge bg-primary"
+                                    <span class="badge bg-primary" tabindex="0" data-bs-toggle="tooltip"
                                           title="Apps are served this release on its own, before anything newer.">
-                                        <i class="bi bi-signpost-split me-1"></i>Required step
+                                        <i aria-hidden="true" class="bi bi-signpost-split me-1"></i>Required step
                                     </span>
                                 <?php elseif (isset($unguarded[$r['version']])): ?>
                                     <?php // Suggested, not enforced: only you know whether skipping
                                           // this release actually matters for your app. ?>
-                                    <span class="badge bg-warning text-dark"
+                                    <span class="badge bg-warning text-dark" tabindex="0" data-bs-toggle="tooltip"
                                           title="This release covers <?= esc(implode(', ', $unguarded[$r['version']])) ?>, which the latest one does not. An app updating from further back skips it, and nothing else will apply it.">
-                                        <i class="bi bi-exclamation-triangle me-1"></i>Skippable
+                                        <i aria-hidden="true" class="bi bi-exclamation-triangle me-1"></i>Skippable
                                     </span>
                                 <?php elseif (! $r['is_latest']): ?>
                                     <span class="text-muted small">—</span>
                                 <?php endif; ?>
                             </td>
                             <td class="text-end">
-                                <div class="d-flex gap-1 justify-content-end flex-nowrap">
+                                <div class="row-actions d-flex gap-1 justify-content-end flex-nowrap">
                                     <?php if (! $r['is_latest']): ?>
                                     <form method="POST"
                                         action="<?= site_url("projects/{$project['id']}/releases/{$r['id']}/set-latest") ?>">
                                         <?= csrf_field() ?>
                                         <button type="submit"
                                             class="btn btn-sm btn-outline-success"
+                                            aria-label="Set <?= esc($r['version']) ?> as latest"
                                             title="Set as latest">
-                                            <i class="bi bi-star me-1"></i>Set Latest
+                                            <i aria-hidden="true" class="bi bi-star me-1"></i>Set Latest
                                         </button>
                                     </form>
                                     <?php endif; ?>
@@ -249,10 +280,11 @@
                                         <?= csrf_field() ?>
                                         <button type="submit"
                                             class="btn btn-sm <?= empty($r['required']) ? 'btn-outline-primary' : 'btn-primary' ?>"
+                                            aria-label="<?= empty($r['required']) ? 'Require' : 'Unrequire' ?> <?= esc($r['version']) ?>"
                                             title="<?= empty($r['required'])
                                                 ? 'Serve this release on its own before anything newer'
                                                 : 'Stop treating this release as a required step' ?>">
-                                            <i class="bi bi-signpost-split me-1"></i><?= empty($r['required']) ? 'Require' : 'Unrequire' ?>
+                                            <i aria-hidden="true" class="bi bi-signpost-split me-1"></i><?= empty($r['required']) ? 'Require' : 'Unrequire' ?>
                                         </button>
                                     </form>
                                     <form method="POST"
@@ -261,8 +293,9 @@
                                         <?= csrf_field() ?>
                                         <button type="submit"
                                             class="btn btn-sm btn-outline-danger"
+                                            aria-label="Delete release <?= esc($r['version']) ?>"
                                             title="Delete release">
-                                            <i class="bi bi-trash3"></i>
+                                            <i aria-hidden="true" class="bi bi-trash3"></i>
                                         </button>
                                     </form>
                                 </div>
@@ -272,22 +305,93 @@
                     </tbody>
                 </table>
             </div>
+            <div class="card-footer small text-secondary">
+                <strong class="text-body">Latest</strong> is what apps are offered.
+                <strong class="text-body">Required step</strong> is served on its own, before anything newer,
+                so an app cannot jump over it.
+                <strong class="text-body">Skippable</strong> flags a release that covers a directory the latest one
+                does not: an app updating from further back would skip it, and nothing else would apply it.
+            </div>
             <?php endif; ?>
         </div>
     </div>
 
-    <?php /* Publishing from CI */ ?>
+    <?php /* API info — above the CI section, which is the one people open least. */ ?>
     <div class="col-12">
         <div class="card">
             <div class="card-header">
-                <i class="bi bi-robot me-2"></i>Publishing from CI
+                <i aria-hidden="true" class="bi bi-code-slash me-2"></i>API Endpoints
             </div>
             <div class="card-body">
+                <div class="d-flex align-items-center gap-2 mb-2">
+                    <span class="badge bg-success">GET</span>
+                    <code id="epLatest" class="user-select-all text-break"><?= site_url("api/{$project['slug']}/latest.json") ?></code>
+                    <button type="button" class="btn btn-sm btn-outline-secondary" data-copy-from="#epLatest"
+                            aria-label="Copy the latest.json URL" title="Copy">
+                        <i aria-hidden="true" class="bi bi-clipboard"></i>
+                    </button>
+                </div>
+                <div class="d-flex align-items-center gap-2 mb-2">
+                    <span class="badge bg-success">GET</span>
+                    <code id="epFile" class="user-select-all text-break"><?= site_url("api/{$project['slug']}/files/{version}/release.zip") ?></code>
+                    <button type="button" class="btn btn-sm btn-outline-secondary" data-copy-from="#epFile"
+                            aria-label="Copy the release.zip URL" title="Copy">
+                        <i aria-hidden="true" class="bi bi-clipboard"></i>
+                    </button>
+                </div>
+                <?php if ($project['token']): ?>
+                <hr class="border-secondary">
+                <div class="small text-muted mb-1">Required header:</div>
+                <div class="d-flex align-items-center gap-2">
+                    <code id="epAuth" class="user-select-all text-break">Authorization: Bearer <?= esc($project['token']) ?></code>
+                    <button type="button" class="btn btn-sm btn-outline-secondary" data-copy-from="#epAuth"
+                            aria-label="Copy the Authorization header" title="Copy">
+                        <i aria-hidden="true" class="bi bi-clipboard"></i>
+                    </button>
+                </div>
+                <?php endif; ?>
+            </div>
+        </div>
+    </div>
 
-                <?php if ($raw = session()->getFlashdata('new_publish_token')): ?>
+    <?php /* Publishing from CI */ ?>
+    <?php
+    // Folded away: it is long and used once per pipeline. It opens by itself when
+    // there is something to see (a token to copy) or to fix (a refused publisher).
+    $raw    = session()->getFlashdata('new_publish_token');
+    $ciOpen = $raw
+        || field_error('provider') !== null
+        || field_error('repository') !== null
+        || field_error('repository_owner_id') !== null;
+    ?>
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header p-0">
+                <button type="button" class="btn card-toggle w-100 text-start d-flex align-items-center gap-2 rounded-0 border-0 px-3 py-2"
+                        data-bs-toggle="collapse" data-bs-target="#ciPublishing"
+                        aria-expanded="<?= $ciOpen ? 'true' : 'false' ?>" aria-controls="ciPublishing">
+                    <i aria-hidden="true" class="bi bi-robot"></i>
+                    <span>Publishing from CI</span>
+                    <span class="small text-secondary ms-2">
+                        <?= count($publishTokens) ?> token<?= count($publishTokens) === 1 ? '' : 's' ?>
+                        · <?= count($publishers) ?> trusted publisher<?= count($publishers) === 1 ? '' : 's' ?>
+                    </span>
+                    <i aria-hidden="true" class="bi bi-chevron-down chevron ms-auto"></i>
+                </button>
+            </div>
+            <?php /* The body below is not re-indented: it is the same markup, now inside this wrapper. */ ?>
+            <div id="ciPublishing" class="collapse<?= $ciOpen ? ' show' : '' ?>">
+            <div class="card-body">
+
+                <?php if ($raw): ?>
                     <div class="alert alert-success">
-                        <div class="fw-semibold mb-1"><i class="bi bi-key me-1"></i>Copy this token now — it is never shown again.</div>
-                        <code class="d-block p-2 rounded" style="background:rgba(0,0,0,.35);word-break:break-all"><?= esc($raw) ?></code>
+                        <div class="fw-semibold mb-1"><i aria-hidden="true" class="bi bi-key me-1"></i>Copy this token now — it is never shown again.</div>
+                        <div class="d-flex align-items-center gap-2">
+                            <code id="newPublishToken" class="flex-grow-1 p-2 rounded user-select-all" style="background:rgba(0,0,0,.35);word-break:break-all"><?= esc($raw) ?></code>
+                            <button type="button" class="btn btn-sm btn-light flex-shrink-0" data-copy-from="#newPublishToken" data-copy-label>
+                                <i aria-hidden="true" class="bi bi-clipboard me-1"></i><span>Copy</span>
+                            </button>
+                        </div>
                     </div>
                 <?php endif; ?>
 
@@ -303,7 +407,7 @@
                 <?php else: ?>
                     <div class="table-responsive mb-3">
                         <table class="table table-sm mb-0">
-                            <thead><tr><th>Name</th><th>Expires</th><th>Last used</th><th></th></tr></thead>
+                            <thead><tr><th>Name</th><th>Expires</th><th>Last used</th><th><span class="visually-hidden">Actions</span></th></tr></thead>
                             <tbody>
                             <?php foreach ($publishTokens as $tk): ?>
                                 <tr>
@@ -316,7 +420,7 @@
                                         <form method="POST" action="<?= site_url('projects/' . $project['id'] . '/publish-tokens/' . $tk['id'] . '/revoke') ?>"
                                               onsubmit="return confirm('Revoke this token? Any pipeline using it stops publishing.')">
                                             <?= csrf_field() ?>
-                                            <button class="btn btn-sm btn-outline-danger">Revoke</button>
+                                            <button class="btn btn-sm btn-outline-danger" aria-label="Revoke token <?= esc($tk['name']) ?>">Revoke</button>
                                         </form>
                                     </td>
                                 </tr>
@@ -329,15 +433,15 @@
                 <form method="POST" action="<?= site_url('projects/' . $project['id'] . '/publish-tokens') ?>" class="row g-2 align-items-end mb-4">
                     <?= csrf_field() ?>
                     <div class="col-sm-5">
-                        <label class="form-label small">Name</label>
-                        <input name="name" class="form-control form-control-sm" placeholder="GitHub Actions">
+                        <label for="tokenName" class="form-label small">Name</label>
+                        <input id="tokenName" name="name" class="form-control form-control-sm" placeholder="GitHub Actions">
                     </div>
                     <div class="col-sm-4">
-                        <label class="form-label small">Expires in (days, blank = never)</label>
-                        <input name="expires_days" type="number" min="1" class="form-control form-control-sm" placeholder="90">
+                        <label for="tokenExpires" class="form-label small">Expires in (days, blank = never)</label>
+                        <input id="tokenExpires" name="expires_days" type="number" min="1" class="form-control form-control-sm" placeholder="90">
                     </div>
                     <div class="col-sm-3">
-                        <button class="btn btn-sm btn-success w-100"><i class="bi bi-plus-lg me-1"></i>Create token</button>
+                        <button class="btn btn-sm btn-success w-100"><i aria-hidden="true" class="bi bi-plus-lg me-1"></i>Create token</button>
                     </div>
                 </form>
 
@@ -352,7 +456,7 @@
                 <?php if (! empty($publishers)): ?>
                     <div class="table-responsive mb-3">
                         <table class="table table-sm mb-0">
-                            <thead><tr><th>Provider</th><th>Repository</th><th>Owner id</th><th>Environment</th><th>Workflow</th><th>Last used</th><th></th></tr></thead>
+                            <thead><tr><th>Provider</th><th>Repository</th><th>Owner id</th><th>Environment</th><th>Workflow</th><th>Last used</th><th><span class="visually-hidden">Actions</span></th></tr></thead>
                             <tbody>
                             <?php foreach ($publishers as $pb): ?>
                                 <tr>
@@ -378,7 +482,7 @@
                                         <form method="POST" action="<?= site_url('projects/' . $project['id'] . '/publishers/' . $pb['id'] . '/delete') ?>"
                                               onsubmit="return confirm('Remove this publisher?')">
                                             <?= csrf_field() ?>
-                                            <button class="btn btn-sm btn-outline-danger">Remove</button>
+                                            <button class="btn btn-sm btn-outline-danger" aria-label="Remove publisher <?= esc($pb['repository']) ?>">Remove</button>
                                         </form>
                                     </td>
                                 </tr>
@@ -392,63 +496,47 @@
                 <form method="POST" action="<?= site_url('projects/' . $project['id'] . '/publishers') ?>" class="row g-2 align-items-start">
                     <?= csrf_field() ?>
                     <div class="col-sm-2">
-                        <label class="form-label small">Provider</label>
-                        <select name="provider" class="form-select form-select-sm">
+                        <label for="pubProvider" class="form-label small">Provider</label>
+                        <select id="pubProvider" name="provider" class="form-select form-select-sm<?= field_invalid('provider') ?>"<?= field_aria('provider', 'pubProvider-error') ?>>
                             <?php foreach ($ciProviders as $p): ?>
-                                <option value="<?= esc($p) ?>"><?= esc($p) ?></option>
+                                <option value="<?= esc($p) ?>"<?= old('provider', null, false) === $p ? ' selected' : '' ?>><?= esc($p) ?></option>
                             <?php endforeach; ?>
                         </select>
+                        <?= field_feedback('provider', 'pubProvider-error') ?>
                     </div>
                     <div class="col-sm-4">
-                        <label class="form-label small">Repository</label>
-                        <input name="repository" class="form-control form-control-sm" placeholder="forgelab-me/my-app" required>
-                        <div class="form-text" style="font-size:.75rem">owner/repo, or group/subgroup/project on GitLab</div>
+                        <label for="pubRepository" class="form-label small">Repository</label>
+                        <input id="pubRepository" name="repository" class="form-control form-control-sm<?= field_invalid('repository') ?>" placeholder="forgelab-me/my-app"
+                               value="<?= esc(old('repository', '', false)) ?>" required<?= field_aria('repository', 'pubRepository-error', 'pubRepositoryHelp') ?>>
+                        <?= field_feedback('repository', 'pubRepository-error') ?>
+                        <div class="form-text" id="pubRepositoryHelp" style="font-size:.75rem">owner/repo, or group/subgroup/project on GitLab</div>
                     </div>
                     <div class="col-sm-3">
-                        <label class="form-label small">Owner id</label>
-                        <input name="repository_owner_id" class="form-control form-control-sm" placeholder="10387667" required>
-                        <div class="form-text" style="font-size:.75rem">GitHub account id, or GitLab namespace id</div>
+                        <label for="pubOwnerId" class="form-label small">Owner id</label>
+                        <input id="pubOwnerId" name="repository_owner_id" class="form-control form-control-sm<?= field_invalid('repository_owner_id') ?>" placeholder="10387667"
+                               value="<?= esc(old('repository_owner_id', '', false)) ?>" required<?= field_aria('repository_owner_id', 'pubOwnerId-error', 'pubOwnerIdHelp') ?>>
+                        <?= field_feedback('repository_owner_id', 'pubOwnerId-error') ?>
+                        <div class="form-text" id="pubOwnerIdHelp" style="font-size:.75rem">GitHub account id, or GitLab namespace id</div>
                     </div>
                     <div class="col-sm-3">
-                        <label class="form-label small">Environment</label>
-                        <input name="environment" class="form-control form-control-sm" placeholder="release">
-                        <div class="form-text" style="font-size:.75rem">blank = any</div>
+                        <label for="pubEnvironment" class="form-label small">Environment</label>
+                        <input id="pubEnvironment" name="environment" class="form-control form-control-sm" placeholder="release"
+                               value="<?= esc(old('environment', '', false)) ?>" aria-describedby="pubEnvironmentHelp">
+                        <div class="form-text" id="pubEnvironmentHelp" style="font-size:.75rem">blank = any</div>
                     </div>
                     <div class="col-sm-4">
-                        <label class="form-label small">Workflow</label>
-                        <input name="workflow" class="form-control form-control-sm" placeholder=".github/workflows/release.yml">
-                        <div class="form-text" style="font-size:.75rem">blank = any workflow in the repository</div>
+                        <label for="pubWorkflow" class="form-label small">Workflow</label>
+                        <input id="pubWorkflow" name="workflow" class="form-control form-control-sm" placeholder=".github/workflows/release.yml"
+                               value="<?= esc(old('workflow', '', false)) ?>" aria-describedby="pubWorkflowHelp">
+                        <div class="form-text" id="pubWorkflowHelp" style="font-size:.75rem">blank = any workflow in the repository</div>
                     </div>
                     <div class="col-sm-3">
-                        <label class="form-label small d-none d-sm-inline-block">&nbsp;</label>
+                        <span class="form-label small d-none d-sm-inline-block" aria-hidden="true">&nbsp;</span>
                         <button class="btn btn-sm btn-success w-100">Trust</button>
                     </div>
                 </form>
             </div>
-        </div>
-    </div>
-
-    <?php /* API info */ ?>
-    <div class="col-12">
-        <div class="card">
-            <div class="card-header">
-                <i class="bi bi-code-slash me-2"></i>API Endpoints
-            </div>
-            <div class="card-body">
-                <div class="mb-2">
-                    <span class="badge bg-primary me-2">GET</span>
-                    <code class="user-select-all"><?= site_url("api/{$project['slug']}/latest.json") ?></code>
-                </div>
-                <div class="mb-2">
-                    <span class="badge bg-secondary me-2">GET</span>
-                    <code><?= site_url("api/{$project['slug']}/files/{version}/release.zip") ?></code>
-                </div>
-                <?php if ($project['token']): ?>
-                <hr class="border-secondary">
-                <div class="small text-muted mb-1">Required header:</div>
-                <code class="user-select-all">Authorization: Bearer <?= esc($project['token']) ?></code>
-                <?php endif; ?>
-            </div>
+            </div><?php /* #ciPublishing */ ?>
         </div>
     </div>
 

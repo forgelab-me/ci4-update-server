@@ -39,13 +39,27 @@ class Projects extends BaseController
             $slug  = trim((string) $this->request->getPost('slug'));
             $token = trim((string) $this->request->getPost('token'));
 
-            if ($name === '' || $slug === '') {
-                session()->setFlashdata('error', 'Name and slug are required.');
-                return redirect()->back()->withInput();
-            }
-
             $slug = strtolower(preg_replace('/[^a-z0-9]+/i', '-', $slug));
             $slug = trim($slug, '-');
+
+            // Checked after normalising, like update(): "!!!" is not empty as
+            // typed but leaves no slug, and the column is unique, so a taken one
+            // would otherwise surface as a database error rather than a message.
+            $fields = [];
+
+            if ($name === '') {
+                $fields['name'] = 'Enter a project name.';
+            }
+
+            if ($slug === '') {
+                $fields['slug'] = 'Enter a slug: lowercase letters, digits and hyphens.';
+            } elseif ($this->projects->findBySlug($slug) !== null) {
+                $fields['slug'] = "The slug \"{$slug}\" belongs to another project.";
+            }
+
+            if ($fields !== []) {
+                return $this->rejectInput(site_url('projects/new'), $fields);
+            }
 
             $this->projects->insert([
                 'name'       => $name,
@@ -100,15 +114,24 @@ class Projects extends BaseController
 
         // Normalising can leave nothing, and a project without a slug has no
         // API address and no sensible upload directory.
-        if ($name === '' || $slug === '') {
-            session()->setFlashdata('error', 'Name and slug are required.');
-            return redirect()->to(site_url("projects/{$id}"));
+        $fields = [];
+
+        if ($name === '') {
+            $fields['name'] = 'Enter a project name.';
         }
 
-        $holder = $this->projects->findBySlug($slug);
-        if ($holder !== null && (int) $holder['id'] !== $id) {
-            session()->setFlashdata('error', "The slug \"{$slug}\" belongs to another project.");
-            return redirect()->to(site_url("projects/{$id}"));
+        if ($slug === '') {
+            $fields['slug'] = 'Enter a slug: lowercase letters, digits and hyphens.';
+        } else {
+            $holder = $this->projects->findBySlug($slug);
+
+            if ($holder !== null && (int) $holder['id'] !== $id) {
+                $fields['slug'] = "The slug \"{$slug}\" belongs to another project.";
+            }
+        }
+
+        if ($fields !== []) {
+            return $this->rejectInput(site_url("projects/{$id}"), $fields);
         }
 
         $this->projects->update($id, [
@@ -180,9 +203,9 @@ class Projects extends BaseController
         $zipFile = $this->request->getFile('zip_file');
 
         if (! $zipFile) {
-            session()->setFlashdata('error', 'A valid ZIP file is required. If the archive is large, check post_max_size — PHP drops the entire upload once it is exceeded.');
-
-            return redirect()->to(site_url("projects/{$projectId}"));
+            return $this->rejectInput(site_url("projects/{$projectId}"), [
+                'zip_file' => 'A valid ZIP file is required. If the archive is large, check post_max_size — PHP drops the entire upload once it is exceeded.',
+            ]);
         }
 
         // Same path as the publish API, so the two cannot drift.
@@ -194,9 +217,9 @@ class Projects extends BaseController
         ]);
 
         if (! $result['success']) {
-            session()->setFlashdata('error', $result['error']);
-
-            return redirect()->to(site_url("projects/{$projectId}"));
+            // Whatever the ingestor refused is about the archive, so it belongs
+            // under that field; the date, changelog and checkboxes come back as typed.
+            return $this->rejectInput(site_url("projects/{$projectId}"), ['zip_file' => (string) $result['error']]);
         }
 
         session()->setFlashdata('success', "Release {$result['version']} uploaded successfully.");
@@ -268,26 +291,27 @@ class Projects extends BaseController
         $env        = trim((string) $this->request->getPost('environment'));
         $workflow   = trim((string) $this->request->getPost('workflow'));
 
-        if (! in_array($provider, $providers, true)) {
-            session()->setFlashdata('error', 'Unknown CI provider.');
+        $fields = [];
 
-            return redirect()->to(site_url("projects/{$projectId}"));
+        if (! in_array($provider, $providers, true)) {
+            $fields['provider'] = 'Unknown CI provider.';
         }
 
         // owner/repo on GitHub; namespace/subgroup/project on GitLab, which
         // allows nesting — so at least one slash, not exactly one.
         if (preg_match('#\A[\w.-]+(?:/[\w.-]+)+\z#', $repository) !== 1) {
-            session()->setFlashdata('error', 'Repository must look like owner/name (or group/subgroup/project on GitLab).');
-
-            return redirect()->to(site_url("projects/{$projectId}"));
+            $fields['repository'] = 'Repository must look like owner/name (or group/subgroup/project on GitLab).';
         }
 
         // The numeric account/namespace id is what the match is really pinned
         // on, so a typo here silently means "nothing will ever authenticate".
         if (preg_match('/\A\d+\z/', $ownerId) !== 1) {
-            session()->setFlashdata('error', 'Owner id must be numeric — the GitHub account id or GitLab namespace id.');
+            $fields['repository_owner_id'] = 'Owner id must be numeric — the GitHub account id or GitLab namespace id.';
+        }
 
-            return redirect()->to(site_url("projects/{$projectId}"));
+        // Back with what was typed: five fields is a lot to retype for one typo.
+        if ($fields !== []) {
+            return $this->rejectInput(site_url("projects/{$projectId}"), $fields);
         }
 
         (new TrustedPublisherModel())->insert([

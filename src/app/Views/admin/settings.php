@@ -2,10 +2,11 @@
 <?= $this->section('content') ?>
 
 <div class="d-flex align-items-center mb-4">
-    <a href="<?= site_url('dashboard') ?>" class="btn btn-sm btn-outline-secondary me-3">
-        <i class="bi bi-arrow-left"></i>
+    <a href="<?= site_url('dashboard') ?>" class="btn btn-sm btn-outline-secondary me-3"
+       aria-label="Back to dashboard" title="Back to dashboard">
+        <i aria-hidden="true" class="bi bi-arrow-left"></i>
     </a>
-    <h1 class="h4 mb-0 fw-bold"><i class="bi bi-gear me-2"></i>Settings</h1>
+    <h1 class="h3 mb-0 fw-bold">Settings</h1>
 </div>
 
 <div class="row g-4">
@@ -27,10 +28,11 @@
                             <?php $isSecret = in_array($key, $passwordFields ?? [], true); ?>
                             <tr>
                                 <td>
-                                    <code class="text-warning small"><?= esc($key) ?></code>
+                                    <label for="setting-<?= esc($key) ?>" class="mb-0"><code class="small"><?= esc($key) ?></code></label>
                                 </td>
                                 <td>
                                     <input type="<?= $isSecret ? 'password' : 'text' ?>"
+                                           id="setting-<?= esc($key) ?>"
                                            name="<?= esc($key) ?>"
                                            value="<?= $isSecret ? '' : esc($value) ?>"
                                            placeholder="<?= $isSecret && $value !== '' ? '••••••••' : '' ?>"
@@ -48,7 +50,7 @@
                 <?php if (! empty($settings)): ?>
                 <div class="card-footer px-4 py-3">
                     <button type="submit" class="btn btn-primary btn-sm">
-                        <i class="bi bi-floppy me-1"></i>Save
+                        <i aria-hidden="true" class="bi bi-floppy me-1"></i>Save
                     </button>
                 </div>
                 <?php endif; ?>
@@ -59,32 +61,21 @@
     <div class="col-lg-5">
         <div class="card">
             <div class="card-header px-4 py-3 fw-semibold">
-                <i class="bi bi-info-circle me-1"></i>Key reference
+                <i aria-hidden="true" class="bi bi-info-circle me-1"></i>Key reference
             </div>
             <div class="card-body p-4 small text-secondary">
                 <dl class="mb-0">
-                    <dt class="text-warning">update_server_url</dt>
+                    <dt><code>update_server_url</code></dt>
                     <dd>
                         URL of this project's <code>latest.json</code> endpoint on an update server.<br>
                         <code class="text-secondary" style="font-size:.8em">https://updates.example.com/api/my-project/</code>
                     </dd>
-                    <dt class="text-warning mt-2">update_server_token</dt>
+                    <dt class="mt-2"><code>update_server_token</code></dt>
                     <dd>
                         Optional bearer token, if the project is protected.<br>
                         Leave empty to keep the current value.
                     </dd>
                 </dl>
-            </div>
-        </div>
-
-        <div class="card mt-4">
-            <div class="card-header px-4 py-3 fw-semibold">
-                <i class="bi bi-arrow-repeat me-1"></i>Quick access
-            </div>
-            <div class="card-body p-4">
-                <a href="<?= site_url('admin/updates') ?>" class="btn btn-outline-secondary btn-sm w-100">
-                    <i class="bi bi-arrow-repeat me-1"></i>Go to Updates
-                </a>
             </div>
         </div>
     </div>

@@ -4,7 +4,7 @@
 <div class="row justify-content-center" style="margin-top: 8vh">
     <div class="col-sm-10 col-md-6 col-lg-4">
         <div class="text-center mb-4">
-            <i class="bi bi-cloud-upload-fill text-primary" style="font-size: 2.5rem"></i>
+            <i aria-hidden="true" class="bi bi-cloud-upload-fill text-primary" style="font-size: 2.5rem"></i>
             <h1 class="h4 mt-2 fw-bold">Update Server</h1>
             <p class="text-muted small">Dashboard</p>
         </div>
@@ -23,7 +23,7 @@
                             required autocomplete="current-password">
                     </div>
                     <button type="submit" class="btn btn-primary w-100">
-                        <i class="bi bi-box-arrow-in-right me-1"></i>Sign in
+                        <i aria-hidden="true" class="bi bi-box-arrow-in-right me-1"></i>Sign in
                     </button>
                 </form>
             </div>
