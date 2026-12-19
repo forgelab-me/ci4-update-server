@@ -20,69 +20,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= esc($title ?? 'Update Server') ?> — Update Server</title>
     <link rel="icon" href="/favicon.ico" sizes="any">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <?= view('partials/head_assets') ?>
     <?= $this->renderSection('head') ?>
-    <style>
-        /* Column layout so the footer sits at the bottom on short pages
-           (the login screen) without floating over long ones. */
-        body { background-color: #0d1117; min-height: 100vh; display: flex; flex-direction: column; }
-        main { flex: 1 0 auto; }
-        main:focus { outline: none; }
-        .site-footer { border-top: 1px solid #30363d; color: #8b949e; font-size: .8125rem; }
-        .site-footer a { color: #c9d1d9; text-decoration: underline; }
-        .site-footer a:hover { color: #79c0ff; }
-        .navbar { border-bottom: 1px solid #30363d; }
-        .card { border-color: #30363d; }
-        .card-header { border-color: #30363d; background-color: rgba(255,255,255,.03); }
-        .card-footer { border-color: #30363d; background-color: rgba(255,255,255,.02); }
-        .table { --bs-table-bg: transparent; }
-        .table > thead > tr > th { border-color: #30363d; color: #8b949e; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; }
-        .table > tbody > tr > td { border-color: #21262d; vertical-align: middle; }
-        .navbar-brand { font-weight: 700; letter-spacing: .3px; }
-        code { color: #79c0ff; }
-        .font-monospace { font-family: ui-monospace, "SFMono-Regular", monospace; font-size: .875em; }
-
-        /* Keyboard users: jump past the navigation. Hidden until focused. */
-        .skip-link:focus { position: fixed; top: .5rem; left: .5rem; z-index: 2000; padding: .5rem 1rem;
-                           background: #0d1117; border: 1px solid #79c0ff; border-radius: .375rem; color: #fff; }
-
-        /* Contrast. Bootstrap's stock secondary / danger / primary / success
-           text colours sit around 3-4:1 on these dark surfaces, under the 4.5:1
-           that small text needs. Its own dark-theme "emphasis" tokens clear it. */
-        .text-secondary { color: #9da7b3 !important; }
-        .text-danger { color: var(--bs-danger-text-emphasis) !important; }
-        .btn-outline-secondary { --bs-btn-color: var(--bs-body-color); --bs-btn-border-color: #4b535d;
-                                 --bs-btn-hover-bg: #30363d; --bs-btn-hover-border-color: #6e7681;
-                                 --bs-btn-active-bg: #30363d; --bs-btn-active-border-color: #8b949e; }
-        .btn-outline-primary { --bs-btn-color: var(--bs-primary-text-emphasis); }
-        .btn-outline-success { --bs-btn-color: var(--bs-success-text-emphasis); }
-        .btn-outline-danger  { --bs-btn-color: var(--bs-danger-text-emphasis); }
-
-        /* Touch screens: small buttons are ~31px tall, and the row actions on
-           the release table sit 4px apart (Delete next to Require). */
-        @media (pointer: coarse) {
-            .btn-sm { display: inline-flex; align-items: center; justify-content: center;
-                      min-height: 2.75rem; min-width: 2.75rem; }
-            .form-control-sm, .form-select-sm { min-height: 2.75rem; }
-            .row-actions { gap: .5rem !important; }
-        }
-
-        /* A long changelog is clipped to one line in the release table; focusing
-           the cell (Tab, click, tap) shows all of it. */
-        .cell-clip { max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-        .cell-clip[tabindex] { cursor: pointer; }
-        .cell-clip:focus { white-space: normal; overflow: visible; }
-
-        /* A card whose header folds its body away (Publishing from CI). */
-        .card-toggle { color: inherit; }
-        .card-toggle:hover { background-color: rgba(255,255,255,.04); color: inherit; }
-        .card-toggle .chevron { transition: transform .2s; }
-        .card-toggle[aria-expanded="true"] .chevron { transform: rotate(180deg); }
-        @media (prefers-reduced-motion: reduce) { .card-toggle .chevron { transition: none; } }
-    </style>
 </head>
-<body>
+<body class="admin">
 
 <a class="visually-hidden-focusable skip-link" href="#main">Skip to main content</a>
 
@@ -163,7 +104,7 @@
 <?php // One polite live region for the whole page: copy results and the like. ?>
 <div class="visually-hidden" role="status" aria-live="polite" id="liveStatus"></div>
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<?= view('partials/body_scripts') ?>
 <script>
 (function () {
     'use strict';

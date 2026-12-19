@@ -59,6 +59,15 @@ instances see in their update panel.
 - **The dashboard shows a project's health in its own *Status* column**
   (*File missing*, pending) instead of next to the version badge, and the three
   counters are of equal width.
+- **Bootstrap and its icons are loaded with an integrity hash.** They still
+  come from jsDelivr, at the same exact versions, but the browser now refuses
+  a file whose hash differs from the one written in the page, so a compromised
+  CDN can no longer run its own script on a page that holds an admin session.
+- **The styles of every page are in one file**, `public/assets/app.css`, with
+  the colours defined once at the top, instead of two blocks copied into the
+  admin layout and the landing page. Nothing to configure: the file travels in
+  the `public` root of a release, and its URL carries its modification date so
+  a browser picks up a new one after an update.
 
 ### Fixed
 

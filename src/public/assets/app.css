@@ -1,0 +1,179 @@
+/*
+ * Styles for the admin pages (layouts/main.php) and the public landing page
+ * (home.php), on top of Bootstrap's dark theme.
+ *
+ * Colours live in the tokens below; nothing further down repeats a hex value.
+ * Page-specific rules are scoped by a class on <body>: `admin` or `landing`.
+ */
+
+:root {
+    /* Surfaces, darkest first. */
+    --app-bg:            #0d1117;
+    --app-surface:       #161b22;
+    --app-surface-hover: rgba(48, 54, 61, .4);
+
+    /* Borders. */
+    --app-border:        #30363d;
+    --app-border-subtle: #21262d;
+
+    /* Text. The muted and secondary greys are picked to reach 4.5:1 on the
+       surfaces above; Bootstrap's stock secondary colour does not. */
+    --app-text:          #e6edf3;
+    --app-text-strong:   #c9d1d9;
+    --app-text-secondary:#9da7b3;
+    --app-text-muted:    #8b949e;
+
+    /* Links, code, focus. */
+    --app-accent:        #79c0ff;
+    --app-command:       #ff7b72;
+
+    /* Outline buttons. */
+    --app-btn-border:        #4b535d;
+    --app-btn-hover-bg:      #30363d;
+    --app-btn-hover-border:  #6e7681;
+    --app-btn-active-border: #8b949e;
+
+    --app-tint-faint:    rgba(255, 255, 255, .02);
+    --app-tint:          rgba(255, 255, 255, .03);
+    --app-tint-strong:   rgba(255, 255, 255, .04);
+    --app-font-mono:     ui-monospace, "SFMono-Regular", monospace;
+}
+
+/* ---- Shared ------------------------------------------------------------ */
+
+body { background-color: var(--app-bg); }
+main:focus { outline: none; }
+.navbar { border-bottom: 1px solid var(--app-border); }
+.navbar-brand { font-weight: 700; letter-spacing: .3px; }
+code { color: var(--app-accent); }
+
+/* Keyboard users: jump past the navigation. Hidden until focused. */
+.skip-link:focus {
+    position: fixed; top: .5rem; left: .5rem; z-index: 2000; padding: .5rem 1rem;
+    background: var(--app-bg); border: 1px solid var(--app-accent); border-radius: .375rem; color: var(--bs-white);
+}
+
+/* Contrast. Bootstrap's stock secondary / danger / primary / success text
+   colours sit around 3-4:1 on these dark surfaces, under the 4.5:1 that small
+   text needs. Its own dark-theme "emphasis" tokens clear it. */
+.text-secondary { color: var(--app-text-secondary) !important; }
+.text-danger { color: var(--bs-danger-text-emphasis) !important; }
+.btn-outline-secondary {
+    --bs-btn-color: var(--bs-body-color);
+    --bs-btn-border-color: var(--app-btn-border);
+    --bs-btn-hover-bg: var(--app-btn-hover-bg);
+    --bs-btn-hover-border-color: var(--app-btn-hover-border);
+    --bs-btn-active-bg: var(--app-btn-hover-bg);
+    --bs-btn-active-border-color: var(--app-btn-active-border);
+}
+.btn-outline-primary { --bs-btn-color: var(--bs-primary-text-emphasis); }
+.btn-outline-success { --bs-btn-color: var(--bs-success-text-emphasis); }
+.btn-outline-danger  { --bs-btn-color: var(--bs-danger-text-emphasis); }
+
+.site-footer { border-top: 1px solid var(--app-border); color: var(--app-text-muted); font-size: .8125rem; }
+.site-footer a { color: var(--app-text-strong); text-decoration: underline; }
+.site-footer a:hover { color: var(--app-accent); }
+
+/* Touch screens: small buttons are ~31px tall, and the row actions on the
+   release table sit 4px apart (Delete next to Require). */
+@media (pointer: coarse) {
+    .btn-sm {
+        display: inline-flex; align-items: center; justify-content: center;
+        min-height: 2.75rem; min-width: 2.75rem;
+    }
+    .form-control-sm, .form-select-sm { min-height: 2.75rem; }
+    .row-actions { gap: .5rem !important; }
+}
+
+/* ---- Admin ------------------------------------------------------------- */
+
+/* Column layout so the footer sits at the bottom on short pages (the login
+   screen) without floating over long ones. */
+body.admin { min-height: 100vh; display: flex; flex-direction: column; }
+.admin main { flex: 1 0 auto; }
+.admin .card { border-color: var(--app-border); }
+.admin .card-header { border-color: var(--app-border); background-color: var(--app-tint); }
+.admin .card-footer { border-color: var(--app-border); background-color: var(--app-tint-faint); }
+.admin .table { --bs-table-bg: transparent; }
+.admin .table > thead > tr > th {
+    border-color: var(--app-border); color: var(--app-text-muted);
+    font-size: .8rem; text-transform: uppercase; letter-spacing: .04em;
+}
+.admin .table > tbody > tr > td { border-color: var(--app-border-subtle); vertical-align: middle; }
+.admin .font-monospace { font-family: var(--app-font-mono); font-size: .875em; }
+
+/* A long changelog is clipped to one line in the release table; focusing the
+   cell (Tab, click, tap) shows all of it. */
+.cell-clip { max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cell-clip[tabindex] { cursor: pointer; }
+.cell-clip:focus { white-space: normal; overflow: visible; }
+
+/* A card whose header folds its body away (Publishing from CI). */
+.card-toggle { color: inherit; }
+.card-toggle:hover { background-color: var(--app-tint-strong); color: inherit; }
+.card-toggle .chevron { transition: transform .2s; }
+.card-toggle[aria-expanded="true"] .chevron { transform: rotate(180deg); }
+@media (prefers-reduced-motion: reduce) { .card-toggle .chevron { transition: none; } }
+
+/* ---- Public landing page ----------------------------------------------- */
+
+.landing { color: var(--app-text); }
+.landing .navbar { background-color: var(--app-surface) !important; }
+.landing .site-footer { border-top-color: var(--app-border-subtle); }
+.landing .hero { padding: 5rem 0 4rem; border-bottom: 1px solid var(--app-border-subtle); }
+.landing .hero h1 { font-size: clamp(2rem, 5vw, 3.2rem); font-weight: 700; letter-spacing: -.5px; }
+.landing .hero p { color: var(--app-text-muted); font-size: 1.125rem; max-width: 560px; }
+.landing .eyebrow { color: var(--app-accent); }
+
+.landing .stat-card {
+    background: var(--app-surface); border: 1px solid var(--app-border);
+    border-radius: 8px; padding: 1.5rem 2rem;
+}
+.landing .stat-card .num { font-size: 2.2rem; font-weight: 700; }
+.landing .stat-card .lbl {
+    font-size: .85rem; color: var(--app-text-muted); text-transform: uppercase; letter-spacing: .08em;
+}
+
+.landing .section-title {
+    font-size: .75rem; font-weight: 400; line-height: 1.5; text-transform: uppercase; letter-spacing: .12em;
+    color: var(--app-text-muted); border-bottom: 1px solid var(--app-border-subtle);
+    padding-bottom: .6rem; margin-bottom: 1.5rem;
+}
+
+.landing .endpoint {
+    background: var(--app-surface); border: 1px solid var(--app-border);
+    border-radius: 8px; margin-bottom: .75rem;
+}
+.landing .endpoint .method {
+    font-size: .72rem; font-weight: 700; letter-spacing: .05em; padding: .2rem .55rem; border-radius: 4px;
+}
+.landing .endpoint .path { font-family: var(--app-font-mono); font-size: .875rem; color: var(--app-accent); }
+.landing .endpoint .desc { font-size: .85rem; color: var(--app-text-muted); }
+
+.landing pre.snippet {
+    background: var(--app-surface); border: 1px solid var(--app-border); border-radius: 8px;
+    padding: 1rem 1.25rem; font-size: .82rem; color: var(--app-text);
+    white-space: pre-wrap; word-break: break-all; margin: 0;
+}
+.landing pre.snippet .hl { color: var(--app-accent); }
+
+.landing .note-box { background: var(--app-surface); border: 1px solid var(--app-border); border-radius: 8px; }
+.landing .text-muted-app { color: var(--app-text-muted); }
+.landing .section-ruled { border-color: var(--app-border-subtle) !important; }
+.landing pre.snippet .cmd { color: var(--app-command); }
+
+.landing .project-row:hover td { background: var(--app-surface-hover); }
+.landing table { --bs-table-bg: transparent; }
+.landing th {
+    font-size: .72rem; text-transform: uppercase; letter-spacing: .08em;
+    color: var(--app-text-muted); border-color: var(--app-border) !important;
+}
+.landing td { border-color: var(--app-border-subtle) !important; vertical-align: middle; }
+
+.landing .copy-btn {
+    cursor: pointer; background: none; border: 0; padding: .25rem;
+    color: var(--app-text-muted); opacity: .75; transition: opacity .15s;
+}
+.landing .copy-btn:hover, .landing .copy-btn:focus-visible { opacity: 1; color: var(--app-text-strong); }
+@media (prefers-reduced-motion: reduce) { .landing .copy-btn { transition: none; } }
+@media (pointer: coarse) { .landing .copy-btn { padding: .75rem; } }
