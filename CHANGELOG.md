@@ -11,6 +11,8 @@ instances see in their update panel.
 
 ## [Unreleased]
 
+## [1.13.0] - 2026-12-19
+
 ### Added
 
 - **Copy buttons** on the project page: the API token, each API endpoint, the
