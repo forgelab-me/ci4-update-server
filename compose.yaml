@@ -41,7 +41,7 @@ services:
       - updates_data:/var/www/html/writable
 
   db:
-    image: mariadb:11
+    image: mariadb:13
     restart: unless-stopped
     environment:
       MARIADB_DATABASE: "${database_default_database:-updates}"
